@@ -6,6 +6,7 @@ namespace OE.ALGA
     {
         public int Elemszam { get; }
 
+        public void Felszabadit();
         public T Kiolvas(int index);
         public void Modosit(int index, T ertek);
         public void Hozzafuz(T ertek);
