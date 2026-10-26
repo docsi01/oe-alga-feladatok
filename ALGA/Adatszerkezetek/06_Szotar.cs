@@ -4,7 +4,7 @@ namespace OE.ALGA.Adatszerkezetek
 {
     // 6. heti labor feladat - Tesztek: 06_SzotarTesztek.cs
 
-    // 1. Feladat: SzótárElem osztály
+    // 1.feladat
     public class SzotarElem<K, T>
     {
         public K kulcs;
@@ -17,14 +17,14 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    // 2. Feladat: HasítóSzótárTúlcsordulásiTerülettel osztály
+    // 2.feladat
     public class HasitoSzotarTulcsordulasiTerulettel<K, T> : Szotar<K, T>
     {
         private SzotarElem<K, T>[] E;
         private Func<K, int> h;
         private Lista<SzotarElem<K, T>> U;
 
-        // 2/b. Kétparaméteres konstruktor
+        // 2/b
         public HasitoSzotarTulcsordulasiTerulettel(int meret, Func<K, int> hasitoFuggveny)
         {
             E = new SzotarElem<K, T>[meret];
@@ -32,7 +32,7 @@ namespace OE.ALGA.Adatszerkezetek
             h = x => Math.Abs(hasitoFuggveny(x)) % E.Length;
         }
 
-        // 2/c. Egyparaméteres konstruktor
+        // 2/c
         public HasitoSzotarTulcsordulasiTerulettel(int meret)
             : this(meret, x => x.GetHashCode())
         {
@@ -44,7 +44,7 @@ namespace OE.ALGA.Adatszerkezetek
             U.Felszabadit();
         }
 
-        // 2/d. Privát kulcskereső segédmetódus
+        // 2/d
         private SzotarElem<K, T> KulcsKeres(K kulcs)
         {
             int index = h(kulcs);
@@ -65,7 +65,7 @@ namespace OE.ALGA.Adatszerkezetek
             return talalat;
         }
 
-        // 2/e. Beírás a szótárba
+        // 2/e
         public void Beir(K kulcs, T ertek)
         {
             SzotarElem<K, T> meglevo = KulcsKeres(kulcs);
@@ -88,7 +88,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
-        // 2/f. Kiolvasás a szótárból
+        // 2/f
         public T Kiolvas(K kulcs)
         {
             SzotarElem<K, T> meglevo = KulcsKeres(kulcs);
@@ -102,7 +102,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
-        // 2/g. Törlés a szótárból
+        // 2/g
         public void Torol(K kulcs)
         {
             int index = h(kulcs);

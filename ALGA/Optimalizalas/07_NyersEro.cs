@@ -4,7 +4,7 @@ namespace OE.ALGA.Optimalizalas
 {
     // 7. heti labor feladat - Tesztek: 07_NyersEroTesztek.cs
 
-    // 1. Feladat: HátizsákProbléma osztály
+    // 1.feladat
     public class HatizsakProblema
     {
         public int n { get; }
@@ -52,7 +52,7 @@ namespace OE.ALGA.Optimalizalas
         }
     }
 
-    // 2. Feladat: NyersErő generikus osztály
+    // 2.feladat
     public class NyersEro<T>
     {
         private int m;
@@ -92,7 +92,7 @@ namespace OE.ALGA.Optimalizalas
         }
     }
 
-    // 3. Feladat: NyersErőHátizsákPakolás osztály
+    // 3.feladat
     public class NyersEroHatizsakPakolas
     {
         private HatizsakProblema problema;
