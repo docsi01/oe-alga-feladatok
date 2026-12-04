@@ -3,6 +3,7 @@
 > A ZH lényege (a minta alapján): **60 perc**, a saját heti megoldásaidat kell **módosítani / bővíteni**,
 > beépített gyűjtemény (List, Dictionary, stb.) **TILOS**, a megadott neveket **betűre pontosan** kell követni.
 > **A ZH témája: az 1–10. feladat** (11–13. nem jön).
+> 📖 Részletes, példákkal végigkövetett magyarázat hetenként: [HETI_FELADATOK_RESZLETESEN.md](HETI_FELADATOK_RESZLETESEN.md)
 > Tipikusan két feladat: (1) egy meglévő adatszerkezet módosítása, (2) egy **leszármazott osztály** készítése öröklődéssel.
 
 ---
