@@ -4,20 +4,28 @@ using System.Collections.Generic;
 
 namespace OE.ALGA.Paradigmak
 {
+    // 1. heti labor feladat - Tesztek: 01_ImperativParadigmaTesztek.cs
+
+    // Aki ezt megvalositja, annak biztosan van Vegrehajtas() metodusa
     public interface IVegrehajthato
     {
         void Vegrehajtas();
     }
+
+    // Akkor dobjuk, ha a tarolo tombje mar tele van
     public class TaroloMegteltKivetel : Exception
     {
         public TaroloMegteltKivetel() : base("A tarolo megtelt.")
         {
         }
     }
+
+    // Fix meretu tomb vegrehajthato feladatoknak.
+    // A where T : IVegrehajthato miatt hivhato a tarolo[i].Vegrehajtas().
     public class FeladatTarolo<T> : IEnumerable<T> where T : IVegrehajthato
     {
-        protected T[] tarolo;
-        protected int n;
+        protected T[] tarolo; // az elemek (protected: a leszarmazott is latja)
+        protected int n;      // hany elem van benne tenylegesen
 
         public FeladatTarolo(int meret)
         {
@@ -25,6 +33,7 @@ namespace OE.ALGA.Paradigmak
             n = 0;
         }
 
+        // Az elso szabad helyre (n. index) teszi az elemet, ha van meg hely
         public void Felvesz(T elem)
         {
             if (n < tarolo.Length)
@@ -37,6 +46,8 @@ namespace OE.ALGA.Paradigmak
                 throw new TaroloMegteltKivetel();
             }
         }
+
+        // Minden elemet vegrehajt (virtual: a leszarmazott felulirhatja)
         public virtual void MindentVegrehajt()
         {
             for (int i = 0; i < n; i++)
@@ -44,22 +55,30 @@ namespace OE.ALGA.Paradigmak
                 tarolo[i].Vegrehajtas();
             }
         }
+
+        // Bejaro letrehozasa: ettol mukodik a foreach
         public IEnumerator<T> GetEnumerator()
         {
             return new FeladatTaroloBejaro<T>(tarolo, n);
         }
 
+        // A nem generikus IEnumerable miatt kotelezo, csak tovabbhiv
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
     }
+
+    // Aki ezt megvalositja, meg tudja mondani, teljesul-e a fuggosege
     public interface IFuggo
     {
-        bool FuggosegTeljesul { get; }
+        bool FuggosegTeljesul { get; } // csak olvashato tulajdonsag
     }
+
+    // Csak azokat hajtja vegre, amiknek teljesul a fuggosege
     public class FuggoFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato, IFuggo
     {
+        // A konstruktor nem oroklodik, ezert tovabbadjuk az osnek
         public FuggoFeladatTarolo(int meret) : base(meret)
         {
         }
@@ -75,11 +94,13 @@ namespace OE.ALGA.Paradigmak
             }
         }
     }
+
+    // Bejaro: egyesevel, a felvetel sorrendjeben adja vissza az elemeket
     public class FeladatTaroloBejaro<T> : IEnumerator<T> where T : IVegrehajthato
     {
         private T[] tarolo;
         private int n;
-        private int aktualisIndex;
+        private int aktualisIndex; // -1 = meg az elso elem elott allunk
 
         public FeladatTaroloBejaro(T[] tarolo, int n)
         {
@@ -87,6 +108,8 @@ namespace OE.ALGA.Paradigmak
             this.n = n;
             this.aktualisIndex = -1;
         }
+
+        // Az aktualis elem (csak ervenyes indexnel)
         public T Current
         {
             get
@@ -101,12 +124,14 @@ namespace OE.ALGA.Paradigmak
 
         object IEnumerator.Current => Current;
 
+        // Tovabblep, es megmondja, van-e meg elem
         public bool MoveNext()
         {
             aktualisIndex++;
             return aktualisIndex < n;
         }
 
+        // Vissza az elejere
         public void Reset()
         {
             aktualisIndex = -1;

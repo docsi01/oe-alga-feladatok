@@ -181,7 +181,7 @@ public void Verembe(T ertek)
 public T Verembol()
 {
     if (Ures) throw new NincsElemKivetel();           // üres
-    n--; T ertek = E[n]; E[n] = default(T)!; return ertek;
+    n--; return E[n];                                  // a tetejét adjuk vissza
 }
 public T Felso() { if (Ures) throw new NincsElemKivetel(); return E[n - 1]; }  // kivétel nélkül megnézi
 public bool Ures => n == 0;
@@ -228,14 +228,12 @@ Miért kell az `n`? Mert `e == u` **üres** és **tele** sornál is előfordul, 
 **Ötlet:** a lista bárhova enged beszúrni, és nincs felső korlátja. Ha a tömb betelik, csinálunk egy **kétszer
 akkora** új tömböt, és átmásoljuk bele az elemeket.
 ```csharp
-public void Noveles()
+private void Noveles()
 {
-    if (n >= E.Length)
-    {
-        T[] ujTomb = new T[E.Length * 2];
-        for (int i = 0; i < n; i++) ujTomb[i] = E[i];
-        E = ujTomb;
-    }
+    if (n < E.Length) return;                       // van még hely
+    T[] ujTomb = new T[E.Length * 2];
+    for (int i = 0; i < n; i++) ujTomb[i] = E[i];
+    E = ujTomb;
 }
 ```
 **Beszúrás** – hátulról előre tolunk, hogy ne írjunk felül semmit:
@@ -250,14 +248,15 @@ public void Beszur(int index, T ertek)
 ```
 Példa: `[a,b,c]`, `Beszur(1, X)` → `E[3]=c`, `E[2]=b` → `[a,b,b,c]` → `E[1]=X` → `[a,X,b,c]`.
 
-**Törlés érték alapján** – az **összes** előfordulást törli, balra tolással:
+**Törlés érték alapján** – az **összes** előfordulást törli. Egy menetben „összetömörítjük” a megtartott elemeket
+a tömb elejére (`j` = hova írjuk a következő megtartott elemet):
 ```csharp
-while (i < n)
-{
-    if (object.Equals(E[i], ertek)) { /* balra tol, n-- */ }   // i-t NEM növeljük: a helyére új elem jött
-    else i++;
-}
+int j = 0;
+for (int i = 0; i < n; i++)
+    if (!object.Equals(E[i], ertek)) { E[j] = E[i]; j++; }   // megtartjuk → előre másoljuk
+n = j;                                                     // ennyi maradt
 ```
+Példa: `[a,X,b,X]`, `X` törlése: i=0 → `E[0]=a`, j=1; i=1 X kimarad; i=2 → `E[1]=b`, j=2; i=3 kimarad → `n=2`, `[a,b]`.
 `object.Equals` azért kell, mert generikus `T`-n az `==` nem mindig használható.
 
 **Indexhatárok (ZH-n sokan elrontják!):**
@@ -376,8 +375,8 @@ while (p != null) { muvelet(p.tart); p = p.kov; }
 ```
 
 ### Mire figyelj (ZH!)
-- A `fej` **private** → a leszármazott nem látja. Ha kell neki, legyen `protected`. A ZH 2. feladatában erre nincs szükség, mert a `Bejar` publikus.
-- A ZH 2. feladatához a `Beszur`, `Hozzafuz` és `Modosit` legyen **`virtual`**.
+- ✅ **Előre felkészítve:** a láncolt osztályokban a `fej`/`vege` már `protected`, a módosító metódusok (`Beszur`, `Hozzafuz`, `Modosit`, `Torol`, `Kiolvas`, `Verembe`, `Verembol`, `Sorba`, `Sorbol`…) már **`virtual`**-ok, és az `ElemKeres` is `protected`. ZH-n így azonnal írhatsz `override`-ot, nem kell az őst módosítani.
+- Üres szerkezet ellenőrzése: `if (fej == null) throw new NincsElemKivetel();` – így a fordító is tudja, hogy utána a `fej` nem null.
 - Láncolt szerkezetben mindig gondold végig: **üres**, **első elem**, **utolsó elem** esetek.
 
 ---
@@ -425,8 +424,22 @@ mezőjébe be kell írni. A `p.bal = Reszfaba...(p.bal, ...)` pont ezt csinálja
 **Példa:** 45 beszúrása a fenti fába: 50 (45<50, balra) → 30 (45>30, jobbra) → 40 (45>40, jobbra) → `null` → új levél,
 és `40.jobb = [45]`.
 
-### Keresés (Eleme)
-Ugyanez az útvonal, csak a végén `true` (megtaláltuk) vagy `false` (`null`-ba értünk).
+### Keresés (Eleme + ReszfaKeres)
+Ugyanez az útvonal, csak a végén megtaláljuk a csúcsot, vagy `null`-ba érünk. A kódodban van egy segédfüggvény,
+ami **magát a csúcsot** adja vissza (ciklussal, rekurzió nélkül):
+```csharp
+protected static FaElem<T>? ReszfaKeres(FaElem<T>? p, T ertek)
+{
+    while (p != null)
+    {
+        int cmp = p.tart.CompareTo(ertek);
+        if (cmp > 0) p = p.bal; else if (cmp < 0) p = p.jobb; else return p;
+    }
+    return null;
+}
+protected static bool ReszfaEleme(FaElem<T>? p, T ertek) => ReszfaKeres(p, ertek) != null;
+```
+✅ ZH-n ez nagyon jól jön: ha egy csúcs valamelyik mezőjére van szükség (pl. `darab`), csak meghívod a `ReszfaKeres(gyoker, ertek)`-et.
 
 ### Törlés – a nehéz rész
 Először megkeressük a törlendő csúcsot (`ReszfabolTorol`), aztán **3 eset**:
@@ -521,7 +534,13 @@ return talalat;    // null, ha sehol nincs
 ```
 
 **Beir** – ha van ilyen kulcs, felülírja; ha nincs, új elem → tömb, vagy ha foglalt, a lista.
-**Kiolvas / Torol** – ha nincs ilyen kulcs → `HibasKulcsKivetel`.
+**Kiolvas / Torol** – ha nincs ilyen kulcs → `HibasKulcsKivetel`. A `Torol` is a `KulcsKeres`-t használja, így nincs kétszer megírva a keresés:
+```csharp
+SzotarElem<K, T>? torlendo = KulcsKeres(kulcs);
+if (torlendo == null) throw new HibasKulcsKivetel();
+if (E[h(kulcs)] == torlendo) E[h(kulcs)] = null;   // a tömbben volt
+else U.Torol(torlendo);                            // a listában volt
+```
 
 ### Példa (méret 5, `h(x) = x % 5`)
 | Művelet | h | Hova kerül | Állapot |
@@ -617,11 +636,10 @@ A `t`. tárgynál két lehetőség van:
 A kettő közül a nagyobbat vesszük. Ha `t = 0` (nincs tárgy) vagy `h = 0` (nincs hely), az érték 0.
 
 ```csharp
-double[,] F = new double[n + 1, Wmax + 1];           // +1, mert 0 is lehet t és h
-for (int t = 0; t <= n; t++)
-  for (int h = 0; h <= Wmax; h++)
+double[,] F = new double[n + 1, Wmax + 1];           // +1, mert 0 is lehet t és h; minden elem eleve 0
+for (int t = 1; t <= n; t++)                         // a 0. sor és oszlop már kész (0), ezért 1-től
+  for (int h = 1; h <= Wmax; h++)
   {
-      if (t == 0 || h == 0) { F[t, h] = 0; continue; }
       if (h < problema.w[t - 1]) F[t, h] = F[t - 1, h];          // nem fér be
       else
       {

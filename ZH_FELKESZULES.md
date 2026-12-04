@@ -164,8 +164,9 @@ Szabály: **bal részfa < csúcs < jobb részfa**. Az összehasonlítás `p.tart
 
 ## A minta ZH megoldása a TE kódodra szabva
 
-A kapott `mintaZH_megoldas.txt` nem 100%-ban illik a te kódodhoz (pl. `Kereses` metódusra hivatkozik, ami nálad nincs,
-és a `Darab` metódusból hiányzik egy `{`). Ezért itt a te kódodhoz illő változat:
+A kapott `mintaZH_megoldas.txt` nem 100%-ban illik a te kódodhoz (`Kereses` metódust hív, és a `Darab`-ból hiányzik egy `{`).
+Ezért itt a te kódodhoz illő változat. ✅ A kódod már elő van készítve: a `FaHalmaz`-ban van `ReszfaKeres`, a
+`LancoltLista` módosító metódusai pedig már `virtual`-ok.
 
 ### 1. feladat – `05_BinarisKeresoFa.cs`
 
@@ -209,15 +210,9 @@ else
 // (5) Darab metódus
 public int Darab(T ertek)
 {
-    FaElem<T> p = gyoker;
-    while (p != null)
-    {
-        int cmp = p.tart.CompareTo(ertek);
-        if (cmp > 0)      p = p.bal;
-        else if (cmp < 0) p = p.jobb;
-        else              return p.darab;
-    }
-    return 0;                                     // nincs a fában
+    FaElem<T>? p = ReszfaKeres(gyoker, ertek);   // a meglévő segédfüggvény
+    if (p == null) return 0;                      // nincs a fában
+    return p.darab;
 }
 ```
 
@@ -226,7 +221,7 @@ tartalmát „másoljuk rá”. Ha csak a `tart`-ot másolod, a régi darabszám
 
 ### 2. feladat – `04_LancoltImplementacio.cs`
 
-Előbb az ősben (`LancoltLista<T>`) a `Beszur`, `Hozzafuz`, `Modosit` legyen **`virtual`**:
+Az ősben (`LancoltLista<T>`) a `Beszur`, `Hozzafuz`, `Modosit` már **`virtual`** (ha egy másik feladatnál valami még nem az, így kell átírni):
 ```csharp
 public virtual void Modosit(int index, T ertek) { ... }
 public virtual void Hozzafuz(T ertek) { ... }

@@ -5,21 +5,23 @@ using System.Collections.Generic;
 namespace OE.ALGA.Adatszerkezetek
 {
     // 4. heti labor feladat - Tesztek: 04_LancoltImplementacioTesztek.cs
+    // A lanc egy eleme: adat + mutato a kovetkezo elemre
     public class LancElem<T>
     {
-        public T tart;
-        public LancElem<T> kov;
+        public T tart;   // a tarolt adat
+        public LancElem<T>? kov; // null = ez az utolso elem
 
-        public LancElem(T tart, LancElem<T> kov)
+        public LancElem(T tart, LancElem<T>? kov)
         {
             this.tart = tart;
             this.kov = kov;
         }
-
     }
+
+    // Verem lancolt elemekkel: minden muvelet a lanc elejen (fej) tortenik
     public class LancoltVerem<T> : Verem<T>
     {
-        private LancElem<T> fej;
+        protected LancElem<T>? fej; // a verem teteje
         public bool Ures => fej == null;
 
         public LancoltVerem()
@@ -32,31 +34,35 @@ namespace OE.ALGA.Adatszerkezetek
             fej = null;
         }
 
-        public void Verembe(T ertek)
+        public virtual void Verembe(T ertek)
         {
-            fej = new LancElem<T>(ertek, fej);
+            fej = new LancElem<T>(ertek, fej); // az uj elem a regi fejre mutat
         }
-        public T Verembol()
+
+        // Kiveszi a felso elemet: a fej tovabblep
+        public virtual T Verembol()
         {
-            if (Ures)
+            if (fej == null)
                 throw new NincsElemKivetel();
             T ertek = fej.tart;
             fej = fej.kov;
             return ertek;
         }
 
-        public T Felso()
+        // Megnezi a felso elemet, de bent hagyja
+        public virtual T Felso()
         {
-            if (Ures)
+            if (fej == null)
                 throw new NincsElemKivetel();
             return fej.tart;
         }
     }
+
+    // Sor lancolt elemekkel: a vegere teszunk (vege), az elejerol veszunk ki (fej)
     public class LancoltSor<T> : Sor<T>
     {
-        private LancElem<T> fej;
-        private LancElem<T> vege;
-
+        protected LancElem<T>? fej;  // innen veszunk ki
+        protected LancElem<T>? vege; // ide fuzunk (igy nem kell vegigmenni a lancon)
         public bool Ures => fej == null;
 
         public LancoltSor()
@@ -71,51 +77,44 @@ namespace OE.ALGA.Adatszerkezetek
             vege = null;
         }
 
-        public void Sorba(T ertek)
+        // Uj elemet fuz a sor vegere
+        public virtual void Sorba(T ertek)
         {
             LancElem<T> ujElem = new LancElem<T>(ertek, null);
-            if (Ures)
-            {
-                fej = ujElem;
-                vege = ujElem;
-            }
+            if (vege == null)
+                fej = ujElem;       // ures sor: ez lesz az elso
             else
-            {
-                vege.kov = ujElem;
-                vege = ujElem;
-            }
+                vege.kov = ujElem;  // a regi utolso utan fuzzuk
+            vege = ujElem;
         }
 
-        public T Sorbol()
+        // Kiveszi az elso elemet
+        public virtual T Sorbol()
         {
-            if (Ures)
-            {
+            if (fej == null)
                 throw new NincsElemKivetel();
-            }
             T ertek = fej.tart;
             fej = fej.kov;
             if (fej == null)
-            {
-                vege = null;
-            }
+                vege = null; // kiurult
             return ertek;
         }
 
-        public T Elso()
+        // Megnezi az elso elemet, de bent hagyja
+        public virtual T Elso()
         {
-            if (Ures)
-            {
+            if (fej == null)
                 throw new NincsElemKivetel();
-            }
             return fej.tart;
         }
     }
 
+    // Lista lancolt elemekkel, 0-tol indexelve
     public class LancoltLista<T> : Lista<T>, IEnumerable<T>
     {
-        private LancElem<T> fej;
+        protected LancElem<T>? fej; // az elso elem
 
-        public int Elemszam { get; private set; }
+        public int Elemszam { get; protected set; }
 
         public LancoltLista()
         {
@@ -129,73 +128,67 @@ namespace OE.ALGA.Adatszerkezetek
             Elemszam = 0;
         }
 
-        private LancElem<T> ElemKeres(int index)
+        // Visszaadja az index. lancelemet (hibas indexnel kivetelt dob)
+        protected LancElem<T> ElemKeres(int index)
         {
             if (index < 0 || index >= Elemszam)
-            {
                 throw new HibasIndexKivetel();
-            }
-            LancElem<T> p = fej;
+            LancElem<T> p = fej!;
             for (int i = 0; i < index; i++)
-            {
-                p = p.kov;
-            }
+                p = p.kov!;
             return p;
         }
 
-        public T Kiolvas(int index)
+        // Az index. elem erteke
+        public virtual T Kiolvas(int index)
         {
-            LancElem<T> elem = ElemKeres(index);
-            return elem.tart;
+            return ElemKeres(index).tart;
         }
 
-        public void Modosit(int index, T ertek)
+        // Az index. elem erteket atirja
+        public virtual void Modosit(int index, T ertek)
         {
-            LancElem<T> elem = ElemKeres(index);
-            elem.tart = ertek;
+            ElemKeres(index).tart = ertek;
         }
 
-        public void Hozzafuz(T ertek)
+        // A lista vegere fuz
+        public virtual void Hozzafuz(T ertek)
         {
             Beszur(Elemszam, ertek);
         }
 
-        public void Beszur(int index, T ertek)
+        // Az index. helyre szur be
+        public virtual void Beszur(int index, T ertek)
         {
             if (index < 0 || index > Elemszam)
-            {
                 throw new HibasIndexKivetel();
-            }
 
             if (index == 0)
             {
-                fej = new LancElem<T>(ertek, fej);
+                fej = new LancElem<T>(ertek, fej); // uj elso elem
             }
             else
             {
-                LancElem<T> elozo = ElemKeres(index - 1);
+                LancElem<T> elozo = ElemKeres(index - 1); // a beszurasi hely ELOTTI elem
                 elozo.kov = new LancElem<T>(ertek, elozo.kov);
             }
             Elemszam++;
         }
 
-        public void Torol(T ertek)
+        // Az osszes elofordulast torli
+        public virtual void Torol(T ertek)
         {
-            LancElem<T> p = fej;
-            LancElem<T> e = null;
+            LancElem<T>? p = fej;     // aktualis
+            LancElem<T>? e = null;    // elozo
 
             while (p != null)
             {
                 if (object.Equals(p.tart, ertek))
                 {
                     if (e == null)
-                    {
-                        fej = p.kov;
-                    }
+                        fej = p.kov;  // az elsot toroljuk
                     else
-                    {
-                        e.kov = p.kov;
-                    }
+                        e.kov = p.kov; // az elozo atugorja p-t
                     Elemszam--;
                 }
                 else
@@ -206,16 +199,14 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Vegiglepked a lancon, es minden elemre meghivja a muveletet
         public void Bejar(Action<T> muvelet)
         {
-            LancElem<T> p = fej;
-            while (p != null)
-            {
+            for (LancElem<T>? p = fej; p != null; p = p.kov)
                 muvelet(p.tart);
-                p = p.kov;
-            }
         }
 
+        // Bejaro letrehozasa (foreach-hez)
         public IEnumerator<T> GetEnumerator()
         {
             return new LancoltListaBejaro<T>(fej);
@@ -227,33 +218,24 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Bejaro a LancoltListahoz: elemrol elemre lep a kov mutatokon
     public class LancoltListaBejaro<T> : IEnumerator<T>
     {
-        private LancElem<T> fej;
-        private LancElem<T> aktualisElem;
-        private bool indult;
+        private LancElem<T>? fej;
+        private LancElem<T>? aktualisElem;
+        private bool indult; // hivtuk-e mar a MoveNext-et
 
-        public LancoltListaBejaro(LancElem<T> fej)
+        public LancoltListaBejaro(LancElem<T>? fej)
         {
             this.fej = fej;
-            this.aktualisElem = null;
-            this.indult = false;
+            Reset();
         }
 
-        public T Current
-        {
-            get
-            {
-                if (aktualisElem != null)
-                {
-                    return aktualisElem.tart;
-                }
-                throw new InvalidOperationException("Érvénytelen állapot.");
-            }
-        }
+        public T Current => aktualisElem!.tart;
 
-        object IEnumerator.Current => Current;
+        object? IEnumerator.Current => Current;
 
+        // Elso hivasnal a fejre all, utana mindig a kovetkezore
         public bool MoveNext()
         {
             if (!indult)
@@ -265,7 +247,6 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 aktualisElem = aktualisElem.kov;
             }
-
             return aktualisElem != null;
         }
 
@@ -275,8 +256,6 @@ namespace OE.ALGA.Adatszerkezetek
             indult = false;
         }
 
-        public void Dispose()
-        {
-        }
+        public void Dispose() { }
     }
 }

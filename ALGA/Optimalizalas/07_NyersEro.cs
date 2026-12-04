@@ -5,6 +5,8 @@ namespace OE.ALGA.Optimalizalas
     // 7. heti labor feladat - Tesztek: 07_NyersEroTesztek.cs
 
     // 1.feladat
+    // A 0-1 hatizsak problema adatai: n targy, w[i] suly, p[i] ertek, Wmax kapacitas.
+    // Egy pakolas = bool[], az i. elem igaz, ha az i. targy bent van.
     public class HatizsakProblema
     {
         public int n { get; }
@@ -20,6 +22,7 @@ namespace OE.ALGA.Optimalizalas
             this.p = p;
         }
 
+        // A pakolasban levo targyak osszsulya
         public int OsszSuly(bool[] pakolas)
         {
             int suly = 0;
@@ -33,6 +36,7 @@ namespace OE.ALGA.Optimalizalas
             return suly;
         }
 
+        // A pakolasban levo targyak osszerteke
         public float OsszErtek(bool[] pakolas)
         {
             float ertek = 0;
@@ -46,6 +50,7 @@ namespace OE.ALGA.Optimalizalas
             return ertek;
         }
 
+        // Belefer-e a hatizsakba
         public bool Ervenyes(bool[] pakolas)
         {
             return OsszSuly(pakolas) <= Wmax;
@@ -53,13 +58,14 @@ namespace OE.ALGA.Optimalizalas
     }
 
     // 2.feladat
+    // Altalanos nyers ero: mind az m lehetseges megoldast kiprobalja, a legjobbat adja vissza
     public class NyersEro<T>
     {
-        private int m;
-        private Func<int, T> generator;
-        private Func<T, float> josag;
+        private int m;                   // lehetseges megoldasok szama
+        private Func<int, T> generator;  // i -> az i. megoldas (1..m)
+        private Func<T, float> josag;    // megoldas -> mennyire jo
 
-        public int LepesSzam { get; private set; }
+        public int LepesSzam { get; private set; } // osszehasonlitasok szama
 
         public NyersEro(int m, Func<int, T> generator, Func<T, float> josag)
         {
@@ -69,10 +75,11 @@ namespace OE.ALGA.Optimalizalas
             this.LepesSzam = 0;
         }
 
+        // Vegigmegy az osszes megoldason, es megjegyzi a legjobbat (o)
         public T OptimalisMegoldas()
         {
             LepesSzam = 0;
-            T o = generator(1);
+            T o = generator(1); // az elso az eddigi legjobb
             float maxJosag = josag(o);
 
             for (int i = 2; i <= m; i++)
@@ -81,7 +88,7 @@ namespace OE.ALGA.Optimalizalas
                 float xJosag = josag(x);
                 LepesSzam++;
 
-                if (xJosag > maxJosag)
+                if (xJosag > maxJosag) // jobbat talaltunk
                 {
                     o = x;
                     maxJosag = xJosag;
@@ -93,10 +100,11 @@ namespace OE.ALGA.Optimalizalas
     }
 
     // 3.feladat
+    // A hatizsak problemat oldja meg a NyersEro osztallyal
     public class NyersEroHatizsakPakolas
     {
         private HatizsakProblema problema;
-        private bool[] optimalis;
+        private bool[]? optimalis; // a kiszamolt legjobb pakolas (null, amig nem szamoltuk ki)
 
         public int LepesSzam { get; private set; }
 
@@ -106,6 +114,7 @@ namespace OE.ALGA.Optimalizalas
             this.LepesSzam = 0;
         }
 
+        // Az i. pakolas: az (i-1) szam binaris alakja (j. bit = j. targy bent van-e)
         public bool[] Generator(int i)
         {
             int szam = i - 1;
@@ -118,6 +127,7 @@ namespace OE.ALGA.Optimalizalas
             return K;
         }
 
+        // Ervenytelen (tul nehez) pakolas: -1, egyebkent az osszertek
         public float Josag(bool[] pakolas)
         {
             if (!problema.Ervenyes(pakolas))
@@ -127,22 +137,20 @@ namespace OE.ALGA.Optimalizalas
             return problema.OsszErtek(pakolas);
         }
 
+        // Letrehoz egy NyersEro keresot a sajat Generator/Josag fuggvenyeivel, es lefuttatja
         public bool[] OptimalisMegoldas()
         {
-            int m = 1 << problema.n;
+            int m = 1 << problema.n; // 2^n lehetseges pakolas
             NyersEro<bool[]> nyersEro = new NyersEro<bool[]>(m, Generator, Josag);
             optimalis = nyersEro.OptimalisMegoldas();
             LepesSzam = nyersEro.LepesSzam;
             return optimalis;
         }
 
+        // Az optimalis pakolas erteke
         public float OptimalisErtek()
         {
-            if (optimalis == null)
-            {
-                OptimalisMegoldas();
-            }
-            return problema.OsszErtek(optimalis);
+            return problema.OsszErtek(optimalis ?? OptimalisMegoldas()); // ha meg nem szamoltuk ki, kiszamolja
         }
     }
 }

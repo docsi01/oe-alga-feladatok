@@ -1,55 +1,56 @@
 ﻿namespace OE.ALGA.Optimalizalas
 {
     // 8. heti labor feladat - Tesztek: 08_DinamikusProgramozasTesztek.cs
+    // Hatizsak dinamikus programozassal:
+    // F[t, h] = a legjobb ertek az elso t targybol, h kapacitassal
     public class DinamikusHatizsakPakolas
     {
         private HatizsakProblema problema;
 
-        public int LepesSzam { get; set; }
+        public int LepesSzam { get; set; } // kiszamolt cellak szama
 
         public DinamikusHatizsakPakolas(HatizsakProblema problema)
         {
             this.problema = problema;
         }
 
+        // Kitolti az (n+1) x (Wmax+1) meretu F tablazatot
         public double[,] TablazatFeltoltes()
         {
             int n = problema.n;
             int Wmax = problema.Wmax;
-            double[,] F = new double[n + 1, Wmax + 1];
+            double[,] F = new double[n + 1, Wmax + 1]; // C#-ban minden elem eleve 0, igy a 0. sor/oszlop kesz
             LepesSzam = 0;
 
-            for (int t = 0; t <= n; t++)
+            for (int t = 1; t <= n; t++)
             {
-                for (int h = 0; h <= Wmax; h++)
+                for (int h = 1; h <= Wmax; h++)
                 {
-                    if (t == 0 || h == 0)
-                    {
-                        F[t, h] = 0;
-                        continue;
-                    }
                     LepesSzam++;
-                    if (h < problema.w[t - 1])
+                    // a t. targy a tombben a (t-1). indexen van
+                    if (h < problema.w[t - 1]) // nem fer be: ugyanaz, mint t-1 targgyal
                     {
                         F[t, h] = F[t - 1, h];
                     }
                     else
                     {
-                        double v1 = F[t - 1, h];
+                        double v1 = F[t - 1, h]; // nem tesszuk be
                         double v2 = F[t - 1, h - problema.w[t - 1]] + problema.p[t - 1];
-                        F[t, h] = v1 > v2 ? v1 : v2;
+                        F[t, h] = v1 > v2 ? v1 : v2; // a jobbik (a v2: betesszuk)
                     }
                 }
             }
             return F;
         }
 
+        // Az optimalis ertek a tablazat jobb also sarka
         public double OptimalisErtek()
         {
             double[,] F = TablazatFeltoltes();
             return F[problema.n, problema.Wmax];
         }
 
+        // Visszafejtes alulrol: ha F[t,h] != F[t-1,h], akkor a t. targy bent van
         public bool[] OptimalisMegoldas()
         {
             double[,] F = TablazatFeltoltes();
@@ -62,7 +63,7 @@
                 if (F[t, h] != F[t - 1, h])
                 {
                     megoldas[t - 1] = true;
-                    h -= problema.w[t - 1];
+                    h -= problema.w[t - 1]; // ennyi hely maradt a tobbinek
                 }
                 else
                 {

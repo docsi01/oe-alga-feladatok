@@ -3,6 +3,7 @@
 namespace OE.ALGA.Adatszerkezetek
 {
     // 10. heti labor feladat - Tesztek: 10_SulyozatlanGrafTesztek.cs
+    // Egy iranyitott el (Honnan -> Hova). Azert osszehasonlithato, hogy FaHalmaz-ba tehessuk.
     public class EgeszGrafEl : GrafEl<int>, IComparable
     {
         public int Honnan { get; }
@@ -14,7 +15,8 @@ namespace OE.ALGA.Adatszerkezetek
             Hova = hova;
         }
 
-        public int CompareTo(object obj)
+        // Elobb Honnan, egyenloseg eseten Hova szerint rendez
+        public int CompareTo(object? obj)
         {
             if (obj is EgeszGrafEl masik)
             {
@@ -28,13 +30,16 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Iranyitott, sulyozatlan graf csucsmatrixban: M[i, j] igaz, ha van el i-bol j-be.
+    // A csucsok a 0..n-1 egesz szamok.
     public class CsucsmatrixSulyozatlanEgeszGraf : SulyozatlanGraf<int, EgeszGrafEl>
     {
-        private int n;
-        private bool[,] M;
+        private int n;      // csucsok szama
+        private bool[,] M;  // csucsmatrix
 
         public int CsucsokSzama => n;
 
+        // Az igaz cellak szama a matrixban
         public int ElekSzama
         {
             get
@@ -54,6 +59,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // A 0..n-1 szamok halmaza
         public Halmaz<int> Csucsok
         {
             get
@@ -67,6 +73,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Minden igaz cellabol egy el
         public Halmaz<EgeszGrafEl> Elek
         {
             get
@@ -89,19 +96,22 @@ namespace OE.ALGA.Adatszerkezetek
         public CsucsmatrixSulyozatlanEgeszGraf(int n)
         {
             this.n = n;
-            M = new bool[n, n];
+            M = new bool[n, n]; // kezdetben minden hamis = nincs el
         }
 
+        // El felvetele honnan -> hova
         public void UjEl(int honnan, int hova)
         {
             M[honnan, hova] = true;
         }
 
+        // Van-e el honnan -> hova
         public bool VezetEl(int honnan, int hova)
         {
             return M[honnan, hova];
         }
 
+        // Azok a csucsok, amikbe vezet el a megadott csucsbol (a csucs soraban az igaz oszlopok)
         public Halmaz<int> Szomszedai(int csucs)
         {
             Halmaz<int> szomszedok = new FaHalmaz<int>();
@@ -116,22 +126,25 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Grafbejarasok tetszoleges Graf<V, E>-re
     public class GrafBejarasok
     {
+        // Szelessegi bejaras (BFS): SOR-ral, retegenkent (elobb a kozeli csucsok).
+        // Visszaadja az elert csucsok halmazat.
         public static Halmaz<V> SzelessegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet) where V : IComparable
         {
-            Sor<V> S = new LancoltSor<V>();
+            Sor<V> S = new LancoltSor<V>();     // a feldolgozasra varo csucsok
             S.Sorba(start);
-            Halmaz<V> F = new FaHalmaz<V>();
+            Halmaz<V> F = new FaHalmaz<V>();    // a mar latott csucsok
             F.Beszur(start);
 
             while (!S.Ures)
             {
                 V k = S.Sorbol();
-                muvelet(k);
+                muvelet(k); // feldolgozas
                 g.Szomszedai(k).Bejar(x =>
                 {
-                    if (!F.Eleme(x))
+                    if (!F.Eleme(x)) // uj csucs: sorba tesszuk es megjeloljuk
                     {
                         S.Sorba(x);
                         F.Beszur(x);
@@ -142,6 +155,7 @@ namespace OE.ALGA.Adatszerkezetek
             return F;
         }
 
+        // Melysegi bejaras (DFS): rekurzioval, egy ag vegeig megy, aztan visszalep
         public static Halmaz<V> MelysegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet) where V : IComparable
         {
             Halmaz<V> F = new FaHalmaz<V>();
@@ -149,6 +163,7 @@ namespace OE.ALGA.Adatszerkezetek
             return F;
         }
 
+        // A DFS rekurzioja: megjeloli es feldolgozza k-t, majd minden uj szomszedjara meghivja magat
         public static void MelysegiBejarasRekurzio<V, E>(Graf<V, E> g, V k, Halmaz<V> F, Action<V> muvelet)
         {
             F.Beszur(k);

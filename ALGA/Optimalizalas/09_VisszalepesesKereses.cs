@@ -3,14 +3,16 @@
 namespace OE.ALGA.Optimalizalas
 {
     // 9. heti labor feladat - Tesztek: 09VisszalepesesKeresesTesztek.cs
+    // Altalanos visszalepeses kereses: szintenkent valaszt egy reszmegoldast,
+    // es ha egy ag nem folytathato, visszalep es a kovetkezo valasztast probalja
     public class VisszalepesesOptimalizacio<T>
     {
-        protected int n;
-        protected int[] M;
-        protected T[,] R;
-        protected Func<int, T, bool> ft;
-        protected Func<int, T, T[], bool> fk;
-        protected Func<T[], double> josag;
+        protected int n;                          // szintek szama
+        protected int[] M;                        // M[szint] = valasztasok szama az adott szinten
+        protected T[,] R;                         // R[szint, i] = az i. valasztas
+        protected Func<int, T, bool> ft;          // onmagaban valaszthato-e
+        protected Func<int, T, T[], bool> fk;     // az eddigiekkel (E) egyutt valaszthato-e
+        protected Func<T[], double> josag;        // egy teljes megoldas erteke
 
         public int LepesSzam { get; set; }
 
@@ -24,10 +26,11 @@ namespace OE.ALGA.Optimalizalas
             this.josag = josag;
         }
 
+        // Elinditja a keresest a 0. szintrol, es visszaadja a legjobb megoldast
         public T[] OptimalisMegoldas()
         {
-            T[] E = new T[n];
-            T[] O = new T[n];
+            T[] E = new T[n]; // az eppen epulo megoldas
+            T[] O = new T[n]; // az eddigi legjobb
             bool van = false;
             LepesSzam = 0;
 
@@ -36,6 +39,8 @@ namespace OE.ALGA.Optimalizalas
             return O;
         }
 
+        // Rekurzio: a szint. szinten kiprobalja az osszes valasztast
+        // (van = talaltunk-e mar megoldast; ref, hogy a hivo is lassa a valtozast)
         protected virtual void Backtrack(int szint, T[] E, ref bool van, ref T[] O)
         {
             int i = 0;
@@ -43,15 +48,15 @@ namespace OE.ALGA.Optimalizalas
             {
                 T r = R[szint, i];
                 LepesSzam++;
-                if (ft(szint, r) && fk(szint, r, E))
+                if (ft(szint, r) && fk(szint, r, E)) // valaszthato?
                 {
                     E[szint] = r;
-                    if (szint == n - 1)
+                    if (szint == n - 1) // utolso szint: teljes megoldas
                     {
-                        if (!van || josag(E) > josag(O))
+                        if (!van || josag(E) > josag(O)) // jobb az eddigi legjobbnal?
                         {
                             van = true;
-                            for (int j = 0; j < n; j++)
+                            for (int j = 0; j < n; j++) // masolat, mert E tovabb valtozik
                             {
                                 O[j] = E[j];
                             }
@@ -59,7 +64,7 @@ namespace OE.ALGA.Optimalizalas
                     }
                     else
                     {
-                        Backtrack(szint + 1, E, ref van, ref O);
+                        Backtrack(szint + 1, E, ref van, ref O); // kovetkezo szint
                     }
                 }
                 i++;
@@ -67,6 +72,7 @@ namespace OE.ALGA.Optimalizalas
         }
     }
 
+    // Hatizsak visszalepeses keresessel: szint = targy, valasztas = be (true) / ki (false)
     public class VisszalepesesHatizsakPakolas
     {
         protected HatizsakProblema problema;
@@ -78,6 +84,7 @@ namespace OE.ALGA.Optimalizalas
             this.problema = problema;
         }
 
+        // Osszerakja a kereso parametereit, lefuttatja, es elmenti a lepesszamot
         public virtual bool[] OptimalisMegoldas()
         {
             int n = problema.n;
@@ -91,7 +98,8 @@ namespace OE.ALGA.Optimalizalas
                 R[i, 1] = false;
             }
 
-            Func<int, bool, bool> ft = (szint, r) => true;
+            Func<int, bool, bool> ft = (szint, r) => true; // onmagaban minden valaszthato
+            // fk: az eddigi targyak + az uj valasztas nem lepi tul a kapacitast
             Func<int, bool, bool[], bool> fk = (szint, r, E) =>
             {
                 int suly = 0;
@@ -114,15 +122,17 @@ namespace OE.ALGA.Optimalizalas
             return megoldas;
         }
 
+        // Az optimalis pakolas erteke
         public double OptimalisErtek()
         {
             return problema.OsszErtek(OptimalisMegoldas());
         }
     }
 
+    // Szetvalasztas es korlatozas: felso becsles (fb) alapjan levagja a remenytelen agakat
     public class SzetvalasztasEsKorlatozasOptimalizacio<T> : VisszalepesesOptimalizacio<T>
     {
-        protected Func<int, T[], double> fb;
+        protected Func<int, T[], double> fb; // max. mennyi ertek johet meg a hatralevo szintekrol
 
         public SzetvalasztasEsKorlatozasOptimalizacio(int n, int[] M, T[,] R, Func<int, T, bool> ft, Func<int, T, T[], bool> fk, Func<T[], double> josag, Func<int, T[], double> fb)
             : base(n, M, R, ft, fk, josag)
@@ -153,6 +163,7 @@ namespace OE.ALGA.Optimalizalas
                     }
                     else
                     {
+                        // csak akkor megyunk tovabb, ha a legjobb esetben is javithatunk
                         if (!van || josag(E) + fb(szint, E) > josag(O))
                         {
                             Backtrack(szint + 1, E, ref van, ref O);
@@ -164,6 +175,7 @@ namespace OE.ALGA.Optimalizalas
         }
     }
 
+    // Hatizsak szetvalasztas es korlatozassal (ugyanaz, mint az os, csak fb-vel)
     public class SzetvalasztasEsKorlatozasHatizsakPakolas : VisszalepesesHatizsakPakolas
     {
         public SzetvalasztasEsKorlatozasHatizsakPakolas(HatizsakProblema problema) : base(problema)
@@ -198,6 +210,7 @@ namespace OE.ALGA.Optimalizalas
             {
                 return problema.OsszErtek(E);
             };
+            // fb: a hatralevo targyak ertekeinek osszege
             Func<int, bool[], double> fb = (szint, E) =>
             {
                 double maradekErtek = 0;
