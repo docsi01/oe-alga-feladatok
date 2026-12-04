@@ -70,6 +70,12 @@ namespace OE.ALGA.Adatszerkezetek
         {
         }
 
+        // A feladatleiras szovege "Rendezes"-t, az UML "Rendez"-t ir: mindketto legyen meg.
+        public void Rendezes()
+        {
+            Rendez();
+        }
+
         public void Rendez()
         {
             for (int i = n - 1; i > 0; i--)
