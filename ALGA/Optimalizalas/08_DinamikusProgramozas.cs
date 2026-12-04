@@ -3,6 +3,7 @@
     // 8. heti labor feladat - Tesztek: 08_DinamikusProgramozasTesztek.cs
     // Hatizsak dinamikus programozassal:
     // F[t, h] = a legjobb ertek az elso t targybol, h kapacitassal
+    // JEGYZET: 9.3 "Táblázatos módszer" - PDF 222. old.
     public class DinamikusHatizsakPakolas
     {
         private HatizsakProblema problema;
@@ -15,6 +16,7 @@
         }
 
         // Kitolti az (n+1) x (Wmax+1) meretu F tablazatot
+        // JEGYZET: 9.6. Algoritmus "A 0-1 hátizsák probléma megoldása „táblázatos” dinamikus programozás technikával" - PDF 225. old.
         public double[,] TablazatFeltoltes()
         {
             int n = problema.n;
@@ -51,6 +53,7 @@
         }
 
         // Visszafejtes alulrol: ha F[t,h] != F[t-1,h], akkor a t. targy bent van
+        // JEGYZET: 9.7. Algoritmus "A 0-1 hátizsákprobléma egyik optimális pakolásának előállítása" - PDF 234. old.
         public bool[] OptimalisMegoldas()
         {
             double[,] F = TablazatFeltoltes();

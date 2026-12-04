@@ -3,6 +3,7 @@
 namespace OE.ALGA.Adatszerkezetek
 {
     // 11. heti labor feladat - Tesztek: 11_KupacTesztek.cs
+    // JEGYZET: 11.1 "Kupac adatszerkezet", 11.1. Algoritmus "Bináris kupac segédműveletei" - PDF 270. old.
     public class Kupac<T>
     {
         protected T[] E;
@@ -32,6 +33,7 @@ namespace OE.ALGA.Adatszerkezetek
             return (i - 1) / 2;
         }
 
+        // JEGYZET: 11.2. Algoritmus "Kupac tulajdonság fenntartása" - PDF 272. old.
         protected void Kupacol(int i)
         {
             int b = Bal(i);
@@ -55,6 +57,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // JEGYZET: 11.3. Algoritmus "Kupac építése" - PDF 274. old.
         protected void KupacotEpit()
         {
             for (int i = n / 2 - 1; i >= 0; i--)
@@ -64,6 +67,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // JEGYZET: 11.4. Algoritmus "Kupac rendezés" - PDF 278. old.
     public class KupacRendezes<T> : Kupac<T> where T : IComparable
     {
         public KupacRendezes(T[] A) : base(A, A.Length, (x, y) => x.CompareTo(y) > 0)
@@ -97,6 +101,7 @@ namespace OE.ALGA.Adatszerkezetek
         {
         }
 
+        // JEGYZET: 11.5. Algoritmus "Kupac tulajdonság fenntartása elem felvitelével" - PDF 285. old.
         private void KulcsotFelvisz(int i)
         {
             while (i > 0 && nagyobbPrioritas(E[i], E[Szulo(i)]))
@@ -141,6 +146,7 @@ namespace OE.ALGA.Adatszerkezetek
             return E[0];
         }
 
+        // JEGYZET: 11.8. Algoritmus "A paraméterként átadott elem frissítése" - PDF 290. old.
         public void Frissit(T ertek)
         {
             int i = 0;

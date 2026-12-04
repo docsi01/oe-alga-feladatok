@@ -7,6 +7,7 @@ namespace OE.ALGA.Optimalizalas
     // 1.feladat
     // A 0-1 hatizsak problema adatai: n targy, w[i] suly, p[i] ertek, Wmax kapacitas.
     // Egy pakolas = bool[], az i. elem igaz, ha az i. targy bent van.
+    // JEGYZET: 8.1.2 "A 0-1 hátizsák probléma" - PDF 198. old.
     public class HatizsakProblema
     {
         public int n { get; }
@@ -23,6 +24,7 @@ namespace OE.ALGA.Optimalizalas
         }
 
         // A pakolasban levo targyak osszsulya
+        // JEGYZET: 8.2. Algoritmus "Egy pakolás összsúlyának kiszámítása" - PDF 200. old.
         public int OsszSuly(bool[] pakolas)
         {
             int suly = 0;
@@ -37,6 +39,7 @@ namespace OE.ALGA.Optimalizalas
         }
 
         // A pakolasban levo targyak osszerteke
+        // JEGYZET: 8.1. Algoritmus "Egy pakolás összértékének kiszámítása" - PDF 199. old.
         public float OsszErtek(bool[] pakolas)
         {
             float ertek = 0;
@@ -59,6 +62,7 @@ namespace OE.ALGA.Optimalizalas
 
     // 2.feladat
     // Altalanos nyers ero: mind az m lehetseges megoldast kiprobalja, a legjobbat adja vissza
+    // JEGYZET: 8.2 "Nyers erő módszere", 8.3. Algoritmus "A „nyers erő” módszer általános alakja" - PDF 202. old.
     public class NyersEro<T>
     {
         private int m;                   // lehetseges megoldasok szama
@@ -101,6 +105,7 @@ namespace OE.ALGA.Optimalizalas
 
     // 3.feladat
     // A hatizsak problemat oldja meg a NyersEro osztallyal
+    // JEGYZET: 8.5. Algoritmus "A 0-1 hátizsákprobléma megoldása „nyers erő” algoritmussal" - PDF 204. old.
     public class NyersEroHatizsakPakolas
     {
         private HatizsakProblema problema;
@@ -115,6 +120,7 @@ namespace OE.ALGA.Optimalizalas
         }
 
         // Az i. pakolas: az (i-1) szam binaris alakja (j. bit = j. targy bent van-e)
+        // JEGYZET: 8.4. Algoritmus "A lehetséges pakolásokat visszaadó generátor függvény" - PDF 203. old.
         public bool[] Generator(int i)
         {
             int szam = i - 1;

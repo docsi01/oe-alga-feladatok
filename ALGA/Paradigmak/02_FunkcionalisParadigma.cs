@@ -7,6 +7,7 @@ namespace OE.ALGA.Paradigmak
     // 2. heti labor feladat - Tesztek: 02_FunkcionalisParadigmaTesztek.cs
 
     // Feladattarolo, ami feltetel (fuggveny) alapjan hajt vegre / jar be
+    // JEGYZET: 2.4.3 "Függvény referenciák megjelenése" - PDF 59. old.; 2.4.4 "Névtelen függvények, λ-kifejezések" - PDF 60. old.; 2.16. Algoritmus - PDF 61. old.
     public class FeltetelesFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato
     {
         // A bejaras feltetele; null = nincs megadva (ilyenkor mindent visszaad)
@@ -37,6 +38,7 @@ namespace OE.ALGA.Paradigmak
     }
 
     // Bejaro, ami csak a feltetelnek megfelelo elemeket adja vissza
+    // JEGYZET: bejáró: keress "IBejáró" - PDF 39-40. old.
     public class FeltetelesFeladatTaroloBejaro<T> : IEnumerator<T> where T : IVegrehajthato
     {
         private T[] tarolo;

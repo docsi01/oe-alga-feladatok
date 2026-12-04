@@ -4,6 +4,7 @@ namespace OE.ALGA.Adatszerkezetek
 {
     // 10. heti labor feladat - Tesztek: 10_SulyozatlanGrafTesztek.cs
     // Egy iranyitott el (Honnan -> Hova). Azert osszehasonlithato, hogy FaHalmaz-ba tehessuk.
+    // JEGYZET: 12.1.2 "Egy elem felépítése" (gráf) - PDF 303. old.
     public class EgeszGrafEl : GrafEl<int>, IComparable
     {
         public int Honnan { get; }
@@ -32,6 +33,7 @@ namespace OE.ALGA.Adatszerkezetek
 
     // Iranyitott, sulyozatlan graf csucsmatrixban: M[i, j] igaz, ha van el i-bol j-be.
     // A csucsok a 0..n-1 egesz szamok.
+    // JEGYZET: 12.2.2 "Tárolás csúcsmátrixban" - PDF 304. old.
     public class CsucsmatrixSulyozatlanEgeszGraf : SulyozatlanGraf<int, EgeszGrafEl>
     {
         private int n;      // csucsok szama
@@ -131,6 +133,7 @@ namespace OE.ALGA.Adatszerkezetek
     {
         // Szelessegi bejaras (BFS): SOR-ral, retegenkent (elobb a kozeli csucsok).
         // Visszaadja az elert csucsok halmazat.
+        // JEGYZET: 12.1. Algoritmus "Gráf szélességi bejárása" - PDF 308. old.
         public static Halmaz<V> SzelessegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet) where V : IComparable
         {
             Sor<V> S = new LancoltSor<V>();     // a feldolgozasra varo csucsok
@@ -156,6 +159,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Melysegi bejaras (DFS): rekurzioval, egy ag vegeig megy, aztan visszalep
+        // JEGYZET: 12.2. Algoritmus "Gráf mélységi bejárása" - PDF 313. old.
         public static Halmaz<V> MelysegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet) where V : IComparable
         {
             Halmaz<V> F = new FaHalmaz<V>();

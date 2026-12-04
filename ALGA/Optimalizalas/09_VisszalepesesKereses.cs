@@ -5,6 +5,7 @@ namespace OE.ALGA.Optimalizalas
     // 9. heti labor feladat - Tesztek: 09VisszalepesesKeresesTesztek.cs
     // Altalanos visszalepeses kereses: szintenkent valaszt egy reszmegoldast,
     // es ha egy ag nem folytathato, visszalep es a kovetkezo valasztast probalja
+    // JEGYZET: 10.2 "Optimalizálás visszalépéses kereséssel" - PDF 258. old.
     public class VisszalepesesOptimalizacio<T>
     {
         protected int n;                          // szintek szama
@@ -41,6 +42,7 @@ namespace OE.ALGA.Optimalizalas
 
         // Rekurzio: a szint. szinten kiprobalja az osszes valasztast
         // (van = talaltunk-e mar megoldast; ref, hogy a hivo is lassa a valtozast)
+        // JEGYZET: 10.10. Algoritmus "Optimális megoldást visszaadó visszalépéses keresés" - PDF 259. old.
         protected virtual void Backtrack(int szint, T[] E, ref bool van, ref T[] O)
         {
             int i = 0;
@@ -73,6 +75,7 @@ namespace OE.ALGA.Optimalizalas
     }
 
     // Hatizsak visszalepeses keresessel: szint = targy, valasztas = be (true) / ki (false)
+    // JEGYZET: 10.11. Algoritmus "A 0-1 hátizsákprobléma megoldása „visszalépéses keresés” segítségével" - PDF 260. old.
     public class VisszalepesesHatizsakPakolas
     {
         protected HatizsakProblema problema;
@@ -130,6 +133,7 @@ namespace OE.ALGA.Optimalizalas
     }
 
     // Szetvalasztas es korlatozas: felso becsles (fb) alapjan levagja a remenytelen agakat
+    // JEGYZET: 10.3 "Szétválasztás és korlátozás technika" - PDF 263. old.
     public class SzetvalasztasEsKorlatozasOptimalizacio<T> : VisszalepesesOptimalizacio<T>
     {
         protected Func<int, T[], double> fb; // max. mennyi ertek johet meg a hatralevo szintekrol
@@ -140,6 +144,7 @@ namespace OE.ALGA.Optimalizalas
             this.fb = fb;
         }
 
+        // JEGYZET: 10.13. Algoritmus "Visszalépéses keresés alapú optimalizálás szétválasztás és korlátozással" - PDF 265. old.
         protected override void Backtrack(int szint, T[] E, ref bool van, ref T[] O)
         {
             int i = 0;
@@ -176,6 +181,7 @@ namespace OE.ALGA.Optimalizalas
     }
 
     // Hatizsak szetvalasztas es korlatozassal (ugyanaz, mint az os, csak fb-vel)
+    // JEGYZET: 10.14. Algoritmus "A 0-1 hátizsákprobléma megoldása „szétválasztás és korlátozás” technikával" - PDF 267. old.
     public class SzetvalasztasEsKorlatozasHatizsakPakolas : VisszalepesesHatizsakPakolas
     {
         public SzetvalasztasEsKorlatozasHatizsakPakolas(HatizsakProblema problema) : base(problema)

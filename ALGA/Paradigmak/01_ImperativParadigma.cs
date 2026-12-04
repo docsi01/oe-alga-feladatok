@@ -7,6 +7,7 @@ namespace OE.ALGA.Paradigmak
     // 1. heti labor feladat - Tesztek: 01_ImperativParadigmaTesztek.cs
 
     // Aki ezt megvalositja, annak biztosan van Vegrehajtas() metodusa
+    // JEGYZET: 1.4 "Objektumorientált paradigma", interfész: keress "interfész" - PDF 30-40. old.
     public interface IVegrehajthato
     {
         void Vegrehajtas();
@@ -22,6 +23,7 @@ namespace OE.ALGA.Paradigmak
 
     // Fix meretu tomb vegrehajthato feladatoknak.
     // A where T : IVegrehajthato miatt hivhato a tarolo[i].Vegrehajtas().
+    // JEGYZET: 1.5 "Generikusok" - PDF 36. old.; megszorítás: keress "IÖsszehasonlítható" - PDF 34-35. old.
     public class FeladatTarolo<T> : IEnumerable<T> where T : IVegrehajthato
     {
         protected T[] tarolo; // az elemek (protected: a leszarmazott is latja)
@@ -76,6 +78,7 @@ namespace OE.ALGA.Paradigmak
     }
 
     // Csak azokat hajtja vegre, amiknek teljesul a fuggosege
+    // JEGYZET: 1.4.4 "Öröklés" - PDF 29. old.; 1.4.5 "Polimorfizmus" - PDF 30. old.
     public class FuggoFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato, IFuggo
     {
         // A konstruktor nem oroklodik, ezert tovabbadjuk az osnek
@@ -96,6 +99,7 @@ namespace OE.ALGA.Paradigmak
     }
 
     // Bejaro: egyesevel, a felvetel sorrendjeben adja vissza az elemeket
+    // JEGYZET: bejáró: keress "IBejárható" / "IBejáró" - PDF 39-40. old.
     public class FeladatTaroloBejaro<T> : IEnumerator<T> where T : IVegrehajthato
     {
         private T[] tarolo;

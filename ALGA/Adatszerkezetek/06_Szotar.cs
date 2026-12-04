@@ -6,6 +6,7 @@ namespace OE.ALGA.Adatszerkezetek
 
     // 1.feladat
     // Egy kulcs-ertek par
+    // JEGYZET: 7.5.2 "Egy elem felépítése" (szótár) - PDF 186. old.
     public class SzotarElem<K, T>
     {
         public K kulcs;
@@ -21,6 +22,7 @@ namespace OE.ALGA.Adatszerkezetek
     // 2.feladat
     // Szotar hasitotablaval: a kulcs helye a tombben h(kulcs);
     // ha az a hely foglalt (utkozes), az elem a tulcsordulasi listaba (U) kerul
+    // JEGYZET: 7.5.3 "Túlcsordulási terület" - PDF 186-190. old.; hasítófüggvények: 7.4 - PDF 182. old.
     public class HasitoSzotarTulcsordulasiTerulettel<K, T> : Szotar<K, T>
     {
         private SzotarElem<K, T>?[] E;         // a fo tomb (null = ures hely)
@@ -48,6 +50,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // 2/d - eloszor a tombben, aztan a tulcsordulasi listaban keres
+        // JEGYZET: 7.11. Algoritmus "Kulcs keresése túlcsordulási területtel rendelkező szótárban" - PDF 188. old.
         private SzotarElem<K, T>? KulcsKeres(K kulcs)
         {
             SzotarElem<K, T>? elem = E[h(kulcs)];
@@ -64,6 +67,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // 2/e - beiras: letezo kulcsnal felulir, egyebkent uj elem a tombbe vagy a listaba
+        // JEGYZET: 7.12. Algoritmus "Beírás túlcsordulási területtel rendelkező szótárba" - PDF 189. old.
         public void Beir(K kulcs, T ertek)
         {
             SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);
@@ -82,6 +86,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // 2/f - kiolvasas (nincs ilyen kulcs -> kivetel)
+        // JEGYZET: 7.13. Algoritmus "Kiolvasás túlcsordulási területtel rendelkező szótárban" - PDF 189. old.
         public T Kiolvas(K kulcs)
         {
             SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);
@@ -91,6 +96,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // 2/g - torles (nincs ilyen kulcs -> kivetel)
+        // JEGYZET: 7.14. Algoritmus "Törlés túlcsordulási területtel rendelkező szótárból" - PDF 190. old.
         public void Torol(K kulcs)
         {
             SzotarElem<K, T>? torlendo = KulcsKeres(kulcs);

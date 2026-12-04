@@ -6,6 +6,7 @@ namespace OE.ALGA.Adatszerkezetek
 {
     // 3. heti labor feladat - Tesztek: 03_TombImplementacioTesztek.cs
     // Verem (LIFO) fix meretu tombben: mindig a tomb "tetejen" (n-1. index) dolgozunk
+    // JEGYZET: 4.2 "Verem megvalósítása tömbbel" - PDF 81. old. (4.3-4.8. Algoritmus)
     public class TombVerem<T> : Verem<T>
     {
         private T[] E; // az elemek
@@ -25,6 +26,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Betesz a tetejere (tele verem -> kivetel)
+        // JEGYZET: 4.5. Algoritmus "Tömb alapú verembe új elem felvétele" - PDF 83. old.
         public void Verembe(T ertek)
         {
             if (n >= E.Length)
@@ -34,6 +36,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Kiveszi es visszaadja a felso elemet (ures verem -> kivetel)
+        // JEGYZET: 4.6. Algoritmus "Tömb alapú veremből elem kivétele" - PDF 83. old.
         public T Verembol()
         {
             if (Ures)
@@ -43,6 +46,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Megnezi a felso elemet, de bent hagyja
+        // JEGYZET: 4.7. Algoritmus "Tömb alapú veremben a felső elem lekérdezése" - PDF 83. old.
         public T Felso()
         {
             if (Ures)
@@ -52,6 +56,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Sor (FIFO) korkoros tombben: a vegere teszunk (u), az elejerol veszunk ki (e)
+    // JEGYZET: 4.3 "Sor megvalósítása tömbbel" - PDF 86. old. (körkörös léptetés: (4.1) képlet; 4.9-4.14. Algoritmus)
     public class TombSor<T> : Sor<T>
     {
         private T[] E;
@@ -77,6 +82,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Betesz a sor vegere
+        // JEGYZET: 4.11. Algoritmus "Tömb alapú sorba elem felvétele" - PDF 88. old.
         public void Sorba(T ertek)
         {
             if (n >= E.Length)
@@ -87,6 +93,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Kiveszi a sor elejen levo elemet
+        // JEGYZET: 4.12. Algoritmus "Tömb alapú sorból elem kivétele" - PDF 89. old.
         public T Sorbol()
         {
             if (Ures)
@@ -98,6 +105,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Megnezi az elso elemet, de bent hagyja
+        // JEGYZET: 4.13. Algoritmus "Tömb alapú sorból a legrégebbi elem lekérdezése" - PDF 89. old.
         public T Elso()
         {
             if (Ures)
@@ -107,6 +115,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Lista dinamikusan novo tombben, 0-tol indexelve
+    // JEGYZET: 4.4 "Lista megvalósítása tömbbel" - PDF 91. old. (4.15-4.23. Algoritmus)
     public class TombLista<T> : Lista<T>, IEnumerable<T>
     {
         private T[] E; // az elemek (a merete nagyobb is lehet, mint n)
@@ -128,6 +137,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Ha betelt a tomb, ketszer akkorara noveli
+        // JEGYZET: 4.16. Algoritmus "Tömb alapú lista kapacitásának növelése" - PDF 92. old.
         private void Noveles()
         {
             if (n < E.Length)
@@ -145,12 +155,14 @@ namespace OE.ALGA.Adatszerkezetek
                 throw new HibasIndexKivetel();
         }
 
+        // JEGYZET: 4.20. Algoritmus "Tömb alapú listából elem kiolvasása" - PDF 95. old.
         public T Kiolvas(int index)
         {
             IndexEllenoriz(index);
             return E[index];
         }
 
+        // JEGYZET: 4.21. Algoritmus "Tömb alapú listában egy érték módosítása" - PDF 95. old.
         public void Modosit(int index, T ertek)
         {
             IndexEllenoriz(index);
@@ -158,12 +170,14 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // A lista vegere fuz (= beszuras az n. helyre)
+        // JEGYZET: 4.19. Algoritmus "Tömb alapú listához elem hozzáfűzése" - PDF 94. old.
         public void Hozzafuz(T ertek)
         {
             Beszur(n, ertek);
         }
 
         // Az index. helyre szur be, a mogotte levoket jobbra tolja
+        // JEGYZET: 4.18. Algoritmus "Tömb alapú listába elem beszúrása" - PDF 93. old.
         public void Beszur(int index, T ertek)
         {
             if (index < 0 || index > n) // index == n is jo: a vegere fuz
@@ -176,6 +190,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Az osszes elofordulast torli, a megmaradokat balra tolja
+        // JEGYZET: 4.22. Algoritmus "Tömb alapú listából a megadott érték törlése" - PDF 96. old.
         public void Torol(T ertek)
         {
             int j = 0; // ide masoljuk a megtartott elemeket
@@ -191,6 +206,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Minden elemre meghivja a kapott muveletet
+        // JEGYZET: 4.23. Algoritmus "Tömb alapú lista bejárása" - PDF 96. old.
         public void Bejar(Action<T> muvelet)
         {
             for (int i = 0; i < n; i++)
@@ -209,6 +225,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Bejaro a TombListahoz (foreach-hez): -1-rol indul, MoveNext lep, Current az aktualis elem
+    // JEGYZET: bejáró: keress "IBejáró" - PDF 39-40. old.
     public class TombListaBejaro<T> : IEnumerator<T>
     {
         private T[] E;

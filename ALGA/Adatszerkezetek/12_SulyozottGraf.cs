@@ -119,6 +119,7 @@ namespace OE.ALGA.Adatszerkezetek
 
     public class Utkereses
     {
+        // JEGYZET: 13.1. Algoritmus "Dijkstra algoritmusa" - PDF 328. old.
         public static Szotar<V, float> Dijkstra<V, E>(SulyozottGraf<V, E> g, V start)
         {
             Szotar<V, float> L = new HasitoSzotarTulcsordulasiTerulettel<V, float>(g.CsucsokSzama);
@@ -153,6 +154,7 @@ namespace OE.ALGA.Adatszerkezetek
 
     public class FeszitofaKereses
     {
+        // JEGYZET: 13.3. Algoritmus "Prim algoritmusa" - PDF 339. old.
         public static Szotar<V, V> Prim<V, E>(SulyozottGraf<V, E> g, V start) where V : IComparable
         {
             Szotar<V, float> K = new HasitoSzotarTulcsordulasiTerulettel<V, float>(g.CsucsokSzama);
@@ -189,6 +191,7 @@ namespace OE.ALGA.Adatszerkezetek
             return P;
         }
 
+        // JEGYZET: 13.4. Algoritmus "Kruskal algoritmusa" - PDF 345. old.
         public static Halmaz<E> Kruskal<V, E>(SulyozottGraf<V, E> g) where E : SulyozottGrafEl<V>, IComparable
         {
             Halmaz<E> A = new FaHalmaz<E>();

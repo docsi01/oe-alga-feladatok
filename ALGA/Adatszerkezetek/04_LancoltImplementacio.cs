@@ -6,6 +6,7 @@ namespace OE.ALGA.Adatszerkezetek
 {
     // 4. heti labor feladat - Tesztek: 04_LancoltImplementacioTesztek.cs
     // A lanc egy eleme: adat + mutato a kovetkezo elemre
+    // JEGYZET: 5.1.2 "Egy elem felépítése" (láncolt) - PDF 98. old.
     public class LancElem<T>
     {
         public T tart;   // a tarolt adat
@@ -19,6 +20,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Verem lancolt elemekkel: minden muvelet a lanc elejen (fej) tortenik
+    // JEGYZET: 5.3 "Verem megvalósítása láncolt szerkezettel" - PDF 115. old. (5.9-5.13. Algoritmus)
     public class LancoltVerem<T> : Verem<T>
     {
         protected LancElem<T>? fej; // a verem teteje
@@ -34,12 +36,14 @@ namespace OE.ALGA.Adatszerkezetek
             fej = null;
         }
 
+        // JEGYZET: 5.11. Algoritmus "Láncolt verembe új elem felvétele" - PDF 116. old.
         public virtual void Verembe(T ertek)
         {
             fej = new LancElem<T>(ertek, fej); // az uj elem a regi fejre mutat
         }
 
         // Kiveszi a felso elemet: a fej tovabblep
+        // JEGYZET: 5.12. Algoritmus "Láncolt veremből elem kivétele" - PDF 117. old.
         public virtual T Verembol()
         {
             if (fej == null)
@@ -50,6 +54,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Megnezi a felso elemet, de bent hagyja
+        // JEGYZET: 5.13. Algoritmus "Láncolt veremben felső elem lekérdezése" - PDF 118. old.
         public virtual T Felso()
         {
             if (fej == null)
@@ -59,6 +64,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Sor lancolt elemekkel: a vegere teszunk (vege), az elejerol veszunk ki (fej)
+    // JEGYZET: 5.4 "Sor megvalósítása láncolt szerkezettel" - PDF 119. old. (5.14-5.19. Algoritmus)
     public class LancoltSor<T> : Sor<T>
     {
         protected LancElem<T>? fej;  // innen veszunk ki
@@ -78,6 +84,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Uj elemet fuz a sor vegere
+        // JEGYZET: 5.16. Algoritmus "Láncolt sorba új elem felvétele" - PDF 120. old.
         public virtual void Sorba(T ertek)
         {
             LancElem<T> ujElem = new LancElem<T>(ertek, null);
@@ -89,6 +96,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Kiveszi az elso elemet
+        // JEGYZET: 5.17. Algoritmus "Láncolt sorból elem kivétele" - PDF 121. old.
         public virtual T Sorbol()
         {
             if (fej == null)
@@ -101,6 +109,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Megnezi az elso elemet, de bent hagyja
+        // JEGYZET: 5.18. Algoritmus "Láncolt sorból első elem lekérdezése" - PDF 121. old.
         public virtual T Elso()
         {
             if (fej == null)
@@ -110,6 +119,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Lista lancolt elemekkel, 0-tol indexelve
+    // JEGYZET: 5.2 "Lista megvalósítása láncolt szerkezettel" - PDF 101. old. (5.1-5.8. Algoritmus)
     public class LancoltLista<T> : Lista<T>, IEnumerable<T>
     {
         protected LancElem<T>? fej; // az elso elem
@@ -129,6 +139,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Visszaadja az index. lancelemet (hibas indexnel kivetelt dob)
+        // JEGYZET: 5.2.4 "Elemek bejárása és egyedi elérése" - PDF 108-110. old.
         protected LancElem<T> ElemKeres(int index)
         {
             if (index < 0 || index >= Elemszam)
@@ -140,24 +151,28 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Az index. elem erteke
+        // JEGYZET: 5.6. Algoritmus "A láncolt lista index-edik helyén lévő elem kiolvasása" - PDF 110. old.
         public virtual T Kiolvas(int index)
         {
             return ElemKeres(index).tart;
         }
 
         // Az index. elem erteket atirja
+        // JEGYZET: 5.7. Algoritmus "A láncolt lista index-edik helyén lévő elem módosítása" - PDF 111. old.
         public virtual void Modosit(int index, T ertek)
         {
             ElemKeres(index).tart = ertek;
         }
 
         // A lista vegere fuz
+        // JEGYZET: 5.3. Algoritmus "Új érték hozzáfűzése a láncolt lista utolsó eleméhez" - PDF 104. old.
         public virtual void Hozzafuz(T ertek)
         {
             Beszur(Elemszam, ertek);
         }
 
         // Az index. helyre szur be
+        // JEGYZET: 5.4. Algoritmus "Beszúrás a láncolt lista index-edik helyére" - PDF 106. old.
         public virtual void Beszur(int index, T ertek)
         {
             if (index < 0 || index > Elemszam)
@@ -176,6 +191,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Az osszes elofordulast torli
+        // JEGYZET: 5.8. Algoritmus "Láncolt lista megadott tartalmú elemeinek a törlése" - PDF 112. old.
         public virtual void Torol(T ertek)
         {
             LancElem<T>? p = fej;     // aktualis
@@ -200,6 +216,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // Vegiglepked a lancon, es minden elemre meghivja a muveletet
+        // JEGYZET: 5.5. Algoritmus "Láncolt lista bejárása" - PDF 108. old.
         public void Bejar(Action<T> muvelet)
         {
             for (LancElem<T>? p = fej; p != null; p = p.kov)
@@ -219,6 +236,7 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // Bejaro a LancoltListahoz: elemrol elemre lep a kov mutatokon
+    // JEGYZET: bejáró: keress "IBejáró" - PDF 39-40. old.
     public class LancoltListaBejaro<T> : IEnumerator<T>
     {
         private LancElem<T>? fej;

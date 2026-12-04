@@ -4,6 +4,7 @@
 namespace OE.ALGA.Adatszerkezetek
 {
     // A fa egy csucsa: adat + bal es jobb gyerek
+    // JEGYZET: 6.1.2 "Egy elem felépítése" (fa) - PDF 139. old.
     public class FaElem<T> where T : IComparable
     {
         public T tart;           // a tarolt adat
@@ -21,6 +22,7 @@ namespace OE.ALGA.Adatszerkezetek
     // Halmaz binaris keresofaval: bal reszfa < csucs < jobb reszfa.
     // A muveletek rekurzivak: a publikus metodus a gyokerrel hivja a Reszfa... segedet,
     // ami a (modositott) reszfa gyokeret adja vissza.
+    // JEGYZET: 6.2 "Halmaz megvalósítása bináris keresőfával" - PDF 142. old. (6.1-6.10. Algoritmus)
     public class FaHalmaz<T> : Halmaz<T> where T : IComparable
     {
         protected FaElem<T>? gyoker;
@@ -36,12 +38,14 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // ---------- Beszuras ----------
+        // JEGYZET: 6.8. Algoritmus "Bináris keresőfával megvalósított halmaz beszúrás művelete" - PDF 158. old.
         public virtual void Beszur(T ertek)
         {
             gyoker = ReszfabaBeszur(gyoker, ertek);
         }
 
         // Beszurja az erteket a p gyokeru reszfaba, visszaadja a reszfa gyokeret
+        // JEGYZET: 6.7. Algoritmus "Részfába új elem beszúrása" - PDF 158. old.
         protected static FaElem<T> ReszfabaBeszur(FaElem<T>? p, T ertek)
         {
             if (p == null)
@@ -57,18 +61,21 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // ---------- Kereses ----------
+        // JEGYZET: 6.6. Algoritmus "Bináris keresőfával megvalósított halmaz Eleme művelete" - PDF 155. old.
         public virtual bool Eleme(T ertek)
         {
             return ReszfaEleme(gyoker, ertek);
         }
 
         // Benne van-e az ertek a p gyokeru reszfaban
+        // JEGYZET: 6.5. Algoritmus "Bináris keresőfában keresés rekurzív megvalósítása" - PDF 155. old.
         protected static bool ReszfaEleme(FaElem<T>? p, T ertek)
         {
             return ReszfaKeres(p, ertek) != null;
         }
 
         // Megkeresi az adott erteku csucsot (null, ha nincs). ZH-n jol jon (pl. Darab metodus).
+        // JEGYZET: 6.5. Algoritmus (ugyanez, csak a csucsot adja vissza) - PDF 155. old.
         protected static FaElem<T>? ReszfaKeres(FaElem<T>? p, T ertek)
         {
             while (p != null)
@@ -85,12 +92,14 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // ---------- Torles ----------
+        // JEGYZET: 6.10. Algoritmus "Bináris keresőfával megvalósított halmaz törlés művelete" - PDF 163. old.
         public virtual void Torol(T ertek)
         {
             gyoker = ReszfabolTorol(gyoker, ertek);
         }
 
         // Torli az erteket a p gyokeru reszfabol (nincs ilyen -> kivetel), visszaadja a reszfa gyokeret
+        // JEGYZET: 6.9. Algoritmus "Részfából elem törlése" - PDF 162. old. (6.2.5 "Elem törlése")
         protected static FaElem<T>? ReszfabolTorol(FaElem<T>? p, T ertek)
         {
             if (p == null)
@@ -111,6 +120,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // A bal reszfa legjobboldalibb elemet (e megelozojet) atmasolja e-be, es kivagja
+        // JEGYZET: keress "KétGyerekesTörlés" - PDF 162. old. (a 6.9. Algoritmus resze)
         protected static FaElem<T>? KetGyerekesTorles(FaElem<T> e, FaElem<T> p)
         {
             if (p.jobb != null)
@@ -124,12 +134,14 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ---------- Bejarasok ----------
         // A Halmaz interfesz bejarasa: preorder
+        // JEGYZET: 6.4. Algoritmus "Bináris keresőfával megvalósított halmaz bejárása" - PDF 154. old.
         public void Bejar(Action<T> muvelet)
         {
             ReszfaBejarasPreOrder(gyoker, muvelet);
         }
 
         // PreOrder: gyoker, bal, jobb
+        // JEGYZET: 6.1. Algoritmus "Részfa „preorder” bejárása" - PDF 146. old.
         protected static void ReszfaBejarasPreOrder(FaElem<T>? p, Action<T> muvelet)
         {
             if (p == null) return;
@@ -139,6 +151,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // InOrder: bal, gyoker, jobb (rendezett sorrend!)
+        // JEGYZET: 6.2. Algoritmus "Részfa „inorder” bejárása" - PDF 147. old.
         protected static void ReszfaBejarasInOrder(FaElem<T>? p, Action<T> muvelet)
         {
             if (p == null) return;
@@ -148,6 +161,7 @@ namespace OE.ALGA.Adatszerkezetek
         }
 
         // PostOrder: bal, jobb, gyoker
+        // JEGYZET: 6.3. Algoritmus "Részfa „postorder” bejárása" - PDF 153. old.
         protected static void ReszfaBejarasPostOrder(FaElem<T>? p, Action<T> muvelet)
         {
             if (p == null) return;
